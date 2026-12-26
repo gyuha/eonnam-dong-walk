@@ -5,8 +5,11 @@ export type AreaKind =
   | 'residential' | 'paved' | 'school' | 'golf' | 'forest' | 'park' | 'grass'
   | 'fairway' | 'green' | 'asphalt' | 'playground' | 'pitch' | 'water';
 
+/** 로드뷰로 확인한 차로 구성. world.ts 의 LANES 가 그린다 */
+export type LaneKind = 'four' | 'rail' | 'red' | 'median' | 'three' | 'post' | 'east';
+
 export interface Area { k: AreaKind; name?: string; p: Pt[] }
-export interface Road { k: string; w: number; s: number; name?: string; median?: boolean; oneSide?: boolean; foot?: boolean; p: Pt[] }
+export interface Road { k: string; w: number; s: number; name?: string; lane?: LaneKind; oneSide?: boolean; foot?: boolean; p: Pt[] }
 export interface Building { k: string; h: number; l: number; name?: string; cx?: string; p: Pt[] }
 export interface Stop { name: string; x: number; z: number; nx: number; nz: number }
 export interface Sign extends Stop { row: number }
@@ -20,7 +23,8 @@ export interface MapData {
   motorway: { w: number; lanes: Pt[][]; wallS: Pt[]; wallN: Pt[] };
   tunnels: Pt[][];
   junctions: [x: number, z: number, r: number][];
-  crossings: [x: number, z: number, dx: number, dz: number, w: number, school: number][];
+  crossings: [x: number, z: number, dx: number, dz: number, w: number, school: number, bare: number][];
+  aprons: [x: number, z: number, r: number][];
   stops: Stop[];
   lamps: [x: number, z: number, nx: number, nz: number][];
   hedges: [x: number, z: number, angle: number, scale: number][];

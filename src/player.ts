@@ -4,7 +4,7 @@ import type { Solid } from './buildings.ts';
 import type { HeightAt, MapData, Pt } from './types.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const WALK = 2.4, RUN = 6.5, RADIUS = 0.45, CELL = 12;
+const WALK = 2.4, RUN = 6.5, JUMP = 4.8, GRAVITY = 12, RADIUS = 0.45, CELL = 12;
 
 type Seg = [ax: number, az: number, bx: number, bz: number];
 interface Options {
@@ -89,10 +89,12 @@ export async function createPlayer({ canvas, camera, heightAt, solids, map, star
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
   const pointers = new Map<number, { x: number; y: number }>();
+  let hop = 0, rise = 0, tap = { id: -1, x: 0, y: 0, t: 0 }, tapped = false; // 지면에서 뜬 높이와 수직 속도, 화면 톡 두드리기
   const stick = { id: null as number | null, x: 0, y: 0, ox: 0, oy: 0 };
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerType === 'touch') tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
     if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && stick.id === null) Object.assign(stick, { id: e.pointerId, x: 0, y: 0, ox: e.clientX, oy: e.clientY });
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -104,7 +106,7 @@ export async function createPlayer({ canvas, camera, heightAt, solids, map, star
     p.x = e.clientX; p.y = e.clientY;
   });
   const release = (e: PointerEvent) => { pointers.delete(e.pointerId); if (e.pointerId === stick.id) Object.assign(stick, { id: null, x: 0, y: 0 }); };
-  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointerup', (e) => { release(e); if (e.pointerId === tap.id && e.timeStamp - tap.t < 250 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) tapped = true; });
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); dist = Math.min(16, Math.max(2.2, dist * (1 + e.deltaY * 0.001))); }, { passive: false });
 
@@ -116,7 +118,7 @@ export async function createPlayer({ canvas, camera, heightAt, solids, map, star
     let fx = (on('KeyD', 'ArrowRight') ? 1 : 0) - (on('KeyA', 'ArrowLeft') ? 1 : 0) + stick.x;
     let fz = (on('KeyS', 'ArrowDown') ? 1 : 0) - (on('KeyW', 'ArrowUp') ? 1 : 0) + stick.y;
     const len = Math.hypot(fx, fz), push = Math.min(1, len);
-    const target = len < 0.15 ? 0 : on('ShiftLeft', 'ShiftRight') || len > 1.5 ? RUN : WALK * push;
+    const target = len < 0.15 ? 0 : on('ShiftLeft', 'ShiftRight') ? WALK : RUN * push;
     speed += (target - speed) * Math.min(1, dt * 8);
     if (target) {
       moved = true;
@@ -126,12 +128,15 @@ export async function createPlayer({ canvas, camera, heightAt, solids, map, star
     }
     pos.x += Math.sin(heading) * speed * dt; pos.z += Math.cos(heading) * speed * dt;
     collide();
-    pos.y = heightAt(pos.x, pos.z) + 0.13;
+    if (hop === 0 && (tapped || on('Space'))) { rise = JUMP; moved = true; }
+    tapped = false;
+    hop = Math.max(0, hop + rise * dt); rise = hop ? rise - GRAVITY * dt : 0;
+    pos.y = heightAt(pos.x, pos.z) + 0.13 + hop;
     root.position.copy(pos); root.rotation.y = heading;
 
-    const run = THREE.MathUtils.smoothstep(speed, WALK + 0.4, RUN - 1), walk = Math.min(1, speed / 1.2) * (1 - run);
+    const run = hop ? 1 : THREE.MathUtils.smoothstep(speed, WALK + 0.4, RUN - 1), walk = Math.min(1, speed / 1.2) * (1 - run);
     act.run.setEffectiveWeight(run); act.walk.setEffectiveWeight(walk); act.idle.setEffectiveWeight(Math.max(0, 1 - run - walk));
-    act.walk.timeScale = Math.max(0.5, speed / 1.9); act.run.timeScale = Math.max(0.6, speed / 6.2);
+    act.walk.timeScale = Math.max(0.5, speed / 1.9); act.run.timeScale = hop ? 0.25 : Math.max(0.6, speed / 6.2);
     mixer.update(dt);
 
     P.set(pos.x, pos.y + 1.45, pos.z);
