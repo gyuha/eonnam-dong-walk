@@ -1,0 +1,38 @@
+version: '3'
+
+tasks:
+  default:
+    desc: 작업 목록 보기
+    silent: true
+    cmd: task --list
+
+  install:
+    desc: 의존성 설치
+    cmd: npm install
+    sources: [package.json, package-lock.json]
+    generates: [node_modules/.package-lock.json]
+
+  dev:
+    desc: 개발 서버 실행
+    deps: [install]
+    cmd: npm run dev -- {{.CLI_ARGS}}
+
+  typecheck:
+    desc: 타입 검사
+    deps: [install]
+    cmd: npm run typecheck
+
+  build:
+    desc: 타입 검사 후 배포 빌드(dist/)
+    deps: [install]
+    cmd: npm run build
+
+  preview:
+    desc: 배포 빌드 결과를 로컬에서 확인
+    deps: [build]
+    cmd: npm run preview -- {{.CLI_ARGS}}
+
+  map:
+    desc: public/map.json 다시 만들기(.cache/의 원본 사용)
+    deps: [install]
+    cmd: npm run map
