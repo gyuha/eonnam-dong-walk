@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>언남동 산책</title>
+<style>*{box-sizing:border-box;margin:0}html,body{color:#24303a;background:#dfe3d8;height:100%;font-family:Apple SD Gothic Neo,Noto Sans KR,Malgun Gothic,sans-serif;overflow:hidden}#view{touch-action:none;cursor:grab;outline:none;width:100%;height:100%;display:block}#view:active{cursor:grabbing}#sign,#hint,#map,#credit{pointer-events:none;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .8s;position:fixed}.ready :is(#sign,#hint,#map,#credit){opacity:1}#sign{left:max(20px, env(safe-area-inset-left));top:max(20px, env(safe-area-inset-top));color:#fff;background:#1f5fae;border:2px solid #fff;border-radius:7px;padding:10px 20px 11px;box-shadow:0 2px 10px #1c2c3c40}#road{letter-spacing:-.01em;font-size:21px;font-weight:800}#place{color:#dbe8f8;margin-top:2px;font-size:13.5px;font-weight:500}#map{right:max(20px, env(safe-area-inset-right));bottom:max(34px, env(safe-area-inset-bottom));border:2px solid #fff;border-radius:7px;width:176px;height:176px;box-shadow:0 2px 10px #1c2c3c40}#hint{white-space:nowrap;background:#fffffff0;border-radius:7px;padding:9px 16px;font-size:14px;bottom:40px;left:50%;transform:translate(-50%)}#hint.gone{opacity:0!important}#hint .touch{display:none}#credit{right:max(20px, env(safe-area-inset-right));color:#24303acc;text-shadow:0 0 4px #fff;font-size:11px;bottom:12px}#credit a{color:inherit;pointer-events:auto}#load{pointer-events:none;place-items:center;font-size:15px;transition:opacity .6s;display:grid;position:fixed;inset:0}.ready #load{opacity:0}@media (pointer:coarse){#hint .touch{display:inline}#hint .key{display:none}}@media (width<=600px){#map{width:120px;height:120px}#hint{bottom:172px}}</style>
+  <script type="module" crossorigin src="./assets/index-B2Bmyv2M.js"></script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="언남동 3D 산책 화면"></canvas>
+<div id="load">언남동으로 가는 중…</div>
+<div id="sign"><div id="road">기흥로116번길</div><div id="place">초원마을 성원상떼빌</div></div>
+<div id="hint"><span class="key">WASD·방향키로 달리기 · Shift로 걷기 · Space로 점프 · 마우스 드래그로 둘러보기</span><span class="touch">왼쪽 밀어 달리기 · 오른쪽 밀어 보기 · 톡 쳐서 점프</span></div>
+<canvas id="map" width="352" height="352"></canvas>
+<div id="credit">지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a></div>
+</body>
+</html>
